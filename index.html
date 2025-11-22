@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Responsi SIG Dasar</title>
+    <style>
+        /* --- Setup Dasar --- */
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #0f0f0f; /* Hitam pekat */
+            font-family: 'Segoe UI', Roboto, Helvetica, sans-serif; /* Font Material friendly */
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: #ffffff;
+            overflow: hidden; /* Biar gak ada scroll pas popup muncul */
+        }
+
+        .container {
+            max-width: 600px;
+            padding: 20px;
+            text-align: center;
+            z-index: 1;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        p.subtitle {
+            font-size: 1.2rem;
+            color: #a0a0a0;
+            margin-bottom: 40px;
+        }
+
+        /* --- Tombol Utama --- */
+        .btn-random {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 18px 45px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 16px; /* Lebih kotak dikit ala Material modern */
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 20px rgba(0, 123, 255, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-random:hover {
+            background-color: #0056b3;
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(0, 123, 255, 0.6);
+        }
+
+        .btn-random:active {
+            transform: scale(0.95);
+        }
+
+        /* --- Popup Overlay (Modal) --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85); /* Gelap transparan */
+            backdrop-filter: blur(5px); /* Efek blur modern */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s;
+            z-index: 100;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* --- Kartu Popup --- */
+        .modal-content {
+            background: #1a1a1a;
+            padding: 40px;
+            border-radius: 24px;
+            text-align: center;
+            max-width: 90%;
+            width: 350px;
+            border: 1px solid #333;
+            transform: scale(0.8);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); /* Efek bouncy */
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .modal-subtext {
+            color: #007bff; /* Biru */
+            font-size: 1rem;
+            margin-bottom: 30px;
+            font-weight: 500;
+        }
+
+        /* --- Countdown Circle Animation --- */
+        .timer-wrapper {
+            position: relative;
+            width: 100px;
+            height: 100px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .timer-circle {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 6px solid #333;
+            border-top-color: #007bff;
+            animation: spin 1s linear infinite; /* Mutar terus */
+        }
+
+        .timer-number {
+            font-size: 3rem;
+            font-weight: 800;
+            z-index: 2;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        footer {
+            position: absolute;
+            bottom: 20px;
+            font-size: 0.8rem;
+            color: #444;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Responsi Sistem Informasi Geografis Dasar</h1>
+        <p class="subtitle">Klik untuk dapatkan soal</p>
+        
+        <button class="btn-random" onclick="startGacha()">DAPATKAN SOAL</button>
+    </div>
+
+    <div class="modal-overlay" id="popup">
+        <div class="modal-content">
+            <div class="modal-title" id="result-title">Kamu dapat soal...</div>
+            <div class="modal-subtext">Selamat mengerjakan!</div>
+            
+            <div class="timer-wrapper">
+                <div class="timer-circle"></div>
+                <div class="timer-number" id="countdown">5</div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        Lab Geografi &copy; 2025
+    </footer>
+
+    <script>
+        // --- DATABASE LINK ---
+        // Edit link di sini ya bro
+        const examLinks = [
+            "https://google.com?q=soal1", // Ganti Link 1
+            "https://google.com?q=soal2", // Ganti Link 2
+            "https://google.com?q=soal3", // Ganti Link 3
+            "https://google.com?q=soal4", // Ganti Link 4
+            "https://google.com?q=soal5", // Ganti Link 5
+            "https://google.com?q=soal6", // Ganti Link 6
+            "https://google.com?q=soal7", // Ganti Link 7
+            "https://google.com?q=soal8"  // Ganti Link 8
+        ];
+
+        function startGacha() {
+            // 1. Randomize
+            const randomIndex = Math.floor(Math.random() * examLinks.length);
+            const selectedLink = examLinks[randomIndex];
+            const packetNumber = randomIndex + 1;
+
+            // 2. Update Text Popup
+            document.getElementById('result-title').innerText = `Kamu dapat soal nomor ${packetNumber} ✨`;
+
+            // 3. Munculin Popup
+            const popup = document.getElementById('popup');
+            popup.classList.add('active');
+
+            // 4. Logic Countdown
+            let timeLeft = 5;
+            const countdownEl = document.getElementById('countdown');
+            
+            const timer = setInterval(() => {
+                timeLeft--;
+                countdownEl.innerText = timeLeft;
+
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    // Redirect ke link
+                    window.location.href = selectedLink; 
+                }
+            }, 1000);
+        }
+    </script>
+
+</body>
+</html>
